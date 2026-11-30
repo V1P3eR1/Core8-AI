@@ -21,6 +21,18 @@ annual terms, CRM choice or legal text based on an unapproved recommendation.
 Record completed changes, evidence, blockers and acceptance criteria still unmet.
 An issue closed or an artifact created does not establish acceptance or deployment.
 
+## Choosing tools and verifying delivery
+
+For products, projects, models and plans, start with the intended user's task and an observable acceptance criterion. Check which relevant skills, plugins and connectors are available in this execution environment. Read the applicable skill and use the tools that materially improve delivery. Prefer existing integrations and the least costly approach that meets the quality target. Keep private, business and individual customer data within their authorized scopes.
+
+Choose evidence that fits the deliverable:
+
+- For software and integrations, exercise the intended user's workflow with representative permitted data. For models, compare accuracy, latency and cost per successful result on relevant evaluation cases.
+- For plans, verify material assumptions against sources and identify how to test the uncertain ones. For commercial work, estimate revenue and delivery cost per customer, including model calls, tools, infrastructure and support. Label assumptions and replace them with measured values when available.
+- For visual work, render the actual output. Review brand fit, typography, readability, accessibility and task completion on the relevant screen sizes and languages. Check Hebrew right-to-left layout when applicable.
+
+In the handoff, include the relevant tool used, the outcome and a reproducible test, source or preview. Identify unavailable capabilities and outstanding verification. Use an authorized alternative where possible. Existing approval requirements apply to purchases, external actions and production changes.
+
 ## Core8AI Social Manager (`apps/core8-platform/backend/social`, `frontend/app/social`)
 Docs: `apps/core8-platform/docs/social-manager/` (README, META_SETUP, OPERATIONS, BRAND_AND_CONTENT, STATUS).
 Skill: `.claude/skills/core8-social-manager/SKILL.md` — load it for any content/research/publishing task.
