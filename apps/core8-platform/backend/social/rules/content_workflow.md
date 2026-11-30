@@ -34,6 +34,12 @@ Story = content package; API publication only when the connected account is a
 business account and the capability check passes (stories are business-only
 per Meta docs). Stories cannot carry alt text or link stickers via API.
 
+## Learning sources and image evidence
+
+For each brief, start with the client need and link the relevant public article, lesson, worksheet or original study when one is available. Record its author, URL, date checked and the specific claim it supports. Distinguish the creator's method, independent evidence and the proposed customer test. Link to original publications and build original visuals. Record company valuation, revenue and personal wealth separately when scale is material, including the period and documentary source.
+
+Read text in images and each available carousel slide as well as the speech. Record the slide or time, URL and any uncertain OCR. Decode visible QR codes and check the destination against the publisher. Use only free, openly accessible material in this workflow. Leave signup, email capture, DM keywords, payment and permission requests untouched. Keep private and financial-learning content in the private vault. When an image is missing, mark it unavailable and retain the source pointer.
+
 ## Fact checker
 Flags any sentence with: numbers/percentages, customer or result claims,
 prices/discounts/contracts, personal data, legal/medical/financial advice,
