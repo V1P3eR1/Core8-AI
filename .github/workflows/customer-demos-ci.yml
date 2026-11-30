@@ -47,3 +47,24 @@ jobs:
         run: |
           echo 'Browser visual smoke is NOT run by this job. It requires a separately reviewed Playwright environment.' >> "$GITHUB_STEP_SUMMARY"
           echo 'This is a synthetic, offline, non-production demo. No calendar booking, messaging or deployment.' >> "$GITHUB_STEP_SUMMARY"
+
+  receptionist-browser-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Prepare isolated browser tooling
+        run: npm install --prefix "$RUNNER_TEMP/qa" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: Run offline and localhost receptionist browser journeys
+        env:
+          TZ: Asia/Jerusalem
+        run: |
+          CHROME_PATH="$(command -v google-chrome)"
+          test -n "$CHROME_PATH"
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/qa/node_modules/playwright-core" CHROME_PATH="$CHROME_PATH" EVIDENCE_DIR="$RUNNER_TEMP/receptionist-evidence" node apps/customer-demos/tests/browser.smoke.cjs
