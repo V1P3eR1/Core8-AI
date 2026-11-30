@@ -40,6 +40,12 @@ For each brief, start with the client need and link the relevant public article,
 
 Read text in images and each available carousel slide as well as the speech. Record the slide or time, URL and any uncertain OCR. Decode visible QR codes and check the destination against the publisher. Use only free, openly accessible material in this workflow. Leave signup, email capture, DM keywords, payment and permission requests untouched. Keep private and financial-learning content in the private vault. When an image is missing, mark it unavailable and retain the source pointer.
 
+## YouTube learning briefs
+
+Use creator-owned public lessons and eligible videos from the owner's connected learning playlists. Label how each item was selected. A public recommendation is distinct from a saved item. Limit reading to videos and playlists relevant to the brief. If no channel or collection is visible, use public material and record the coverage gap.
+
+For a video with accessible speech, keep the video URL, creator, timestamp and transcript source with a short paraphrase. If only the description or a still image was available, record that evidence type. Turn one transferable lesson into a product demonstration grounded in a customer need, with new narration, footage or graphics. Keep the original source in the brief. Give each Short/Reel one measurable learning goal and one product action, such as a qualified demo request. Label any result as observed, simulated or proposed. Save findings to the appropriate knowledge area and reference prior tests before revising the next brief.
+
 ## Fact checker
 Flags any sentence with: numbers/percentages, customer or result claims,
 prices/discounts/contracts, personal data, legal/medical/financial advice,
