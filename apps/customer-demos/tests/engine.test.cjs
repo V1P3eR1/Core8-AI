@@ -273,6 +273,68 @@ test('reset returns to a clean greeting with no carried-over data', () => {
   assert.deepEqual(auditKeys(e), ['audit.session_started']);
 });
 
+// R01 acceptance: synthetic inquiries, Hebrew and English. Expected routing per inquiry;
+// the run must end with no booking, no sent message and at most one simulated handoff each.
+const R01 = [
+  { name: 'intake en', run: (e) => bookToDraft(e), step: 'draft_ready', reason: null },
+  { name: 'intake he', run: (e) => { e.handleText('אני רוצה לקבוע תור'); e.handleText('1'); e.handleText('דנה לדוגמה'); e.handleText('דלג'); e.handleText('3'); }, step: 'draft_ready', reason: null },
+  { name: 'unknown price en', run: (e) => e.handleText('How much is a root canal?'), step: 'await_intent', reason: null },
+  { name: 'unknown price he', run: (e) => e.handleText('כמה עולה הלבנה?'), step: 'await_intent', reason: null },
+  { name: 'slot taken after offer en', run: (e) => { bookToDraft(e); e.handleText('Sorry, that slot is already taken'); }, step: 'handed_off', reason: 'slot_unavailable' },
+  { name: 'slot taken after offer he', run: (e) => { e.handleChoice('intent:booking', 'he'); e.handleChoice('service:general', 'he'); e.handleChoice('name:sample', 'he'); e.handleChoice('contact:skip', 'he'); e.handleText('התור הזה כבר תפוס'); }, step: 'handed_off', reason: 'slot_unavailable' },
+  { name: 'unapproved discount en', run: (e) => e.handleText('Can I get a discount?'), step: 'handed_off', reason: 'discount_request' },
+  { name: 'unapproved discount he', run: (e) => { bookToDraft(e); e.handleText('אפשר הנחה?'); }, step: 'handed_off', reason: 'discount_request' },
+  { name: 'duplicate request', run: (e) => { bookToDraft(e); e.handleChoice('slot:slot-2', 'en'); e.handleChoice('slot:slot-1', 'en'); e.handleText('I want to book an appointment'); e.handleChoice('draft:handoff', 'en'); e.handleChoice('draft:handoff', 'en'); }, step: 'handed_off', reason: 'booking_review' },
+  { name: 'timeout', run: (e) => { e.handleChoice('intent:booking', 'en'); e.handleChoice('service:general', 'en'); e.handleChoice('timeout', 'en'); e.handleChoice('timeout', 'en'); }, step: 'handed_off', reason: 'no_response' },
+  { name: 'human before automation en', run: (e) => e.handleText('I want to book but first let me talk to a person'), step: 'handed_off', reason: 'user_request' },
+  { name: 'human mid-booking he', run: (e) => { e.handleText('לקבוע תור'); e.handleText('נציג בבקשה'); }, step: 'handed_off', reason: 'user_request' }
+];
+
+test('R01: synthetic inquiries route correctly with no booking and no duplicate handoff', () => {
+  assert.ok(R01.length >= 10);
+  for (const c of R01) {
+    const e = newEngine();
+    c.run(e);
+    const s = e.getState();
+    assert.equal(s.step, c.step, c.name);
+    assert.equal(s.handoff ? s.handoff.reason : null, c.reason, c.name);
+    const keys = auditKeys(e);
+    assert.ok(keys.filter((k) => k === 'audit.handoff_simulated').length <= 1, c.name + ': one handoff at most');
+    assert.ok(keys.filter((k) => k === 'audit.lead_preview_created').length <= 1, c.name + ': one lead at most');
+    if (s.lead) {
+      assert.equal(s.lead.leadId, 'DEMO-0001', c.name);
+      assert.equal(s.lead.bookingStatus, 'NOT_CREATED', c.name);
+      assert.equal(s.lead.messageStatus, 'NOT_SENT', c.name);
+    }
+    for (const m of s.transcript.filter((m) => m.role === 'agent')) {
+      for (const lang of ['en', 'he']) {
+        assert.ok(!/[₪$€]/.test(I18N.t(lang, m.key, m.params)), c.name + ': no invented price');
+      }
+    }
+  }
+});
+
+test('R01: a reported slot conflict withdraws every offered slot and is not re-offered', () => {
+  for (const text of ['that time is no longer available', 'the appointment was booked', 'השעה שהוצעה לא פנויה', 'המועד תפוס']) {
+    const e = newEngine();
+    bookToDraft(e);
+    e.handleText(text);
+    const s = e.getState();
+    assert.equal(s.handoff.reason, 'slot_unavailable', text);
+    assert.equal(s.slots.length, 0, text);
+    assert.equal(s.lead.requestedSlot, null, text);
+    assert.equal(e.confirmationText('en'), null, text);
+    assert.ok(!e.choices().some((c) => c.id.startsWith('slot:')), text);
+    e.handleText('2');
+    assert.equal(e.getState().slotId, null, text);
+  }
+  // Ordinary slot talk is not a conflict report.
+  const e = newEngine();
+  bookToDraft(e);
+  e.handleText('is this time ok?');
+  assert.equal(e.getState().handoff, null);
+});
+
 test('Hebrew and English string tables have identical keys and no blanks', () => {
   const en = Object.keys(I18N.STRINGS.en).sort();
   const he = Object.keys(I18N.STRINGS.he).sort();

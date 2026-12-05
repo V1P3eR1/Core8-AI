@@ -116,3 +116,17 @@ test('text colours meet WCAG AA contrast on their backgrounds', () => {
     assert.ok(r >= 4.5, `${fg} on ${bg} = ${r.toFixed(2)}:1`);
   }
 });
+
+test('single-file build is self-contained, matches the sources and its CSP check catches tampering', () => {
+  const { build, verify } = require('../build.cjs');
+  const html = build();
+  assert.deepEqual(verify(html), []);
+  assert.ok(!/https?:\/\//.test(html.replace(/http-equiv/g, '')), 'no remote URLs in the built file');
+  // A changed script no longer matches its hash: the browser would refuse to run it.
+  const tampered = html.replace("var MAX_INPUT = 200;", "var MAX_INPUT = 201;");
+  assert.notEqual(tampered, html);
+  assert.ok(verify(tampered).some((p) => /not allowed by the CSP/.test(p)));
+  // The source page's own policy ('self') does not work for an inlined file.
+  const unhashed = html.replace(/script-src [^;]+;/, "script-src 'self';");
+  assert.ok(verify(unhashed).length > 0);
+});

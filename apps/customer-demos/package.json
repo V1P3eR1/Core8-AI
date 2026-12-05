@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node --test tests/engine.test.cjs tests/static.test.cjs",
     "test:browser": "node tests/browser.smoke.cjs",
-    "serve": "node tests/serve.cjs"
+    "serve": "node tests/serve.cjs",
+    "build": "node build.cjs"
   }
 }

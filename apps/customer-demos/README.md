@@ -79,3 +79,18 @@ tests/static.test.cjs     8 source scans (no network/storage APIs, no secrets, c
 tests/browser.smoke.cjs   18 browser checks x 2 modes, writes evidence screenshots
 tests/serve.cjs           127.0.0.1 static server
 ```
+
+## Single-file build
+
+`npm run build` writes `dist/Core8-Receptionist-Offline.html` (not committed): the same page with its
+scripts and stylesheet inlined and the CSP listing their sha256 hashes, so it opens from disk with
+no other files. `npm test` builds it in memory and checks that every inline script equals its source
+file and is allowed by the CSP, and that a changed script is caught.
+
+## Escalation cases covered by tests
+
+`tests/engine.test.cjs` runs twelve synthetic inquiries in Hebrew and English: intake, a price that
+is not on any list, a slot reported taken after it was offered, a discount request, a repeated
+request, a customer who stops replying, and a request for a person. Each must end with no booking,
+no sent message, one lead at most and one simulated handoff at most. A reported slot conflict
+withdraws all offered slots; the demo cannot verify another slot, so it hands off instead.
