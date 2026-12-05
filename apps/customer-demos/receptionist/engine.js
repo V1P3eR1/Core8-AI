@@ -222,6 +222,10 @@
         case 'pricing':
           say('pricing_answer');
           break;
+        case 'discount':
+          say('discount_answer');
+          handoff('discount_request');
+          break;
         case 'cancel':
           say('cancel_answer');
           handoff('cancel_request');
@@ -291,6 +295,12 @@
       return list[Number(m[1]) - 1] || null;
     }
 
+    // Mock slots cannot prove alternate availability. Stop offering them on conflict.
+    function reportsSlotConflict(text) {
+      return /\b(?:slot|time|appointment|opening)(?:\s+(?:is\s+|was\s+)?|['’]s\s+)(?:already\s+)?(?:taken|booked|unavailable|no longer available|not available)\b/i.test(text) ||
+        /(?:תור|מועד|שעה)(?:\s+(?:הזה|הזאת|הזו|שהוצע|שהוצעה))?\s+(?:כבר\s+)?(?:תפוסה?|לא\s+פנויה?|לא\s+זמי[ןנ]ה?)(?:$|[\s.,!?;])/u.test(text);
+    }
+
     function handleText(raw) {
       var text = cleanText(raw);
       if (!text) return state;
@@ -305,6 +315,14 @@
       var collecting = state.step === 'await_name' || state.step === 'await_contact';
       if (cls.intent === 'urgent' || (cls.intent === 'human' && !collecting)) {
         routeIntent(cls);
+        return state;
+      }
+
+      if ((state.step === 'await_slot' || state.step === 'draft_ready') && reportsSlotConflict(text)) {
+        state.slots = [];
+        state.slotId = null;
+        state.draftPrepared = false;
+        handoff('slot_unavailable');
         return state;
       }
 
@@ -329,7 +347,7 @@
           break;
         }
         case 'draft_ready':
-          if (cls.intent === 'cancel') routeIntent(cls); else say('draft_hint');
+          if (cls.intent === 'cancel' || cls.intent === 'discount') routeIntent(cls); else say('draft_hint');
           break;
       }
       return state;
@@ -370,6 +388,10 @@
       if (state.step !== 'handed_off' && state.step !== 'draft_ready') {
         list.push({ id: 'handoff', key: 'choice.handoff', secondary: true });
       }
+      // No timers in this engine: a customer who goes silent mid-booking is simulated by a reply chip.
+      if (state.step !== 'handed_off' && state.step !== 'await_intent') {
+        list.push({ id: 'timeout', key: 'choice.timeout', secondary: true });
+      }
       return list;
     }
 
@@ -400,6 +422,9 @@
         audit('slot_cleared');
         buildLead();
         offerSlots();
+      } else if (kind === 'timeout') {
+        say('timeout_answer');
+        handoff('no_response');
       } else if (kind === 'handoff') {
         setClassification({ intent: 'human', matched: [], method: 'quick_reply' });
         handoff('user_request');

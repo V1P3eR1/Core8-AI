@@ -30,7 +30,7 @@
 
     // Keyword rules, checked in this priority order. Deliberately simple and
     // deterministic: the demo does not call a language model.
-    intentOrder: ['urgent', 'human', 'cancel', 'booking', 'hours', 'pricing'],
+    intentOrder: ['urgent', 'human', 'cancel', 'discount', 'booking', 'hours', 'pricing'],
     keywords: {
       urgent: {
         en: ['urgent', 'emergency', 'pain', 'painful', 'hurt', 'bleeding', 'bleed', 'chest'],
@@ -43,6 +43,10 @@
       cancel: {
         en: ['cancel', 'reschedule', 'move my'],
         he: ['לבטל', 'ביטול', 'לדחות', 'להזיז', 'לשנות תור']
+      },
+      discount: {
+        en: ['discount', 'coupon', 'cheaper', 'special price'],
+        he: ['הנחה', 'קופון', 'מבצע', 'יותר זול']
       },
       booking: {
         en: ['book', 'appointment', 'schedule', 'visit', 'slot'],
